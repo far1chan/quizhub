@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="pink" data-lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuizHub • Tech & AI ID Generator</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <script>
+    // Configure Tailwind to use Plus Jakarta Sans as the primary sans font
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Dual Theme System: Bubblegum Pink & Cyber Neon Blue */
+    :root[data-theme="pink"] {
+      --bg-main: #180814;
+      --card-bg: rgba(36, 12, 32, 0.85);
+      --card-border: rgba(244, 114, 182, 0.25);
+      --accent-primary: #ec4899;
+      --accent-hover: #db2777;
+      --accent-light: #fbcfe8;
+      --accent-glow: rgba(236, 72, 153, 0.25);
+      --tag-bg: rgba(236, 72, 153, 0.15);
+      --tag-text: #f472b6;
+      --badge-border: #f472b6;
+      --gradient-start: #ec4899;
+      --gradient-end: #f43f5e;
+    }
+
+    :root[data-theme="blue"] {
+      --bg-main: #050d1a;
+      --card-bg: rgba(10, 25, 47, 0.85);
+      --card-border: rgba(56, 189, 248, 0.25);
+      --accent-primary: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-light: #bae6fd;
+      --accent-glow: rgba(56, 189, 248, 0.25);
+      --tag-bg: rgba(56, 189, 248, 0.15);
+      --tag-text: #38bdf8;
+      --badge-border: #38bdf8;
+      --gradient-start: #0284c7;
+      --gradient-end: #3b82f6;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      transition: background-color 0.4s ease, color 0.4s ease;
+    }
+
+    .theme-card {
+      background: var(--card-bg);
+      border-color: var(--card-border);
+      box-shadow: 0 20px 40px -15px var(--accent-glow);
+    }
+
+    .theme-accent-text {
+      color: var(--accent-light);
+    }
+
+    .theme-tag {
+      background-color: var(--tag-bg);
+      color: var(--tag-text);
+      border-color: var(--card-border);
+    }
+
+    .theme-btn-gradient {
+      background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+    }
+
+    /* Holographic sheen effect for result passes */
+    .holo-card {
+      background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.01) 100%), var(--card-bg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .holo-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(
+        45deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.03) 45%,
+        rgba(255, 255, 255, 0.12) 50%,
+        rgba(255, 255, 255, 0.03) 55%,
+        transparent 100%
+      );
+      transform: rotate(30deg);
+      pointer-events: none;
+    }
+
+    .option-card {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .option-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--tag-text);
+    }
+  </style>
+</head>
+<body class="text-slate-100 font-sans min-h-screen flex flex-col justify-between relative selection:bg-pink-500 selection:text-white overflow-x-hidden">
+
+  <!-- Top Navigation & Controls Header -->
+  <header class="w-full max-w-4xl mx-auto p-4 sm:p-5 flex flex-wrap justify-between items-center border-b border-white/10 relative z-20 gap-3">
+    <!-- Brand Logo -->
+    <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+      <div class="w-10 h-10 rounded-2xl theme-btn-gradient flex items-center justify-center shadow-lg shadow-pink-500/20">
+        <i class="fa-solid fa-sparkles text-white text-lg"></i>
+      </div>
+      <div>
+        <span class="font-extrabold text-xl tracking-tight text-white block leading-none">QuizHub</span>
+        <span class="text-[10px] uppercase font-bold tracking-widest text-slate-400">Interactive Tests</span>
+      </div>
+    </div>
+
+    <!-- Language & Theme Switchers -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <!-- EN / UZ Language Toggle -->
+      <button id="lang-toggle-btn" onclick="toggleLanguage()" class="px-3 py-1.5 rounded-full text-xs font-black bg-slate-900/90 border border-slate-700 hover:border-pink-500 text-pink-400 transition-all flex items-center gap-1.5 shadow-inner cursor-pointer">
+        <i class="fa-solid fa-globe"></i>
+        <span id="lang-label">UZ</span>
+      </button>
+
+      <!-- Pink / Blue Theme Switcher -->
+      <div class="bg-slate-900/90 border border-slate-700 rounded-full p-1 flex items-center shadow-inner">
+        <button id="theme-pink-btn" onclick="setTheme('pink')" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition-all flex items-center gap-1 bg-pink-500 text-white shadow-md cursor-pointer">
+          <i class="fa-solid fa-heart text-[9px]"></i> Pink
+        </button>
+        <button id="theme-blue-btn" onclick="setTheme('blue')" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition-all flex items-center gap-1 text-slate-400 hover:text-white cursor-pointer">
+          <i class="fa-solid fa-bolt text-[9px]"></i> Blue
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="w-full max-w-2xl mx-auto px-4 py-6 my-auto relative z-20">
+    <div class="theme-card relative backdrop-blur-2xl border rounded-3xl p-6 sm:p-10 transition-all duration-300">
+
+      <!-- SCREEN 1: QUIZ SELECTION HOME -->
+      <div id="home-screen" class="space-y-6">
+        <div class="text-center space-y-2">
+          <span class="theme-tag px-3 py-1 rounded-full text-xs font-bold border uppercase tracking-wider inline-block">
+            <i class="fa-solid fa-gamepad"></i> <span data-i18n="selectChallenge">Select Your Challenge</span>
+          </span>
+          <h1 class="text-3xl sm:text-4xl font-extrabold text-white" data-i18n="homeTitle">What Are We Testing Today?</h1>
+          <p class="text-slate-400 text-sm max-w-md mx-auto" data-i18n="homeSub">
+            Choose a quiz below to test your knowledge or personality and claim your official custom ID pass!
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          <!-- Quiz 1 Card: AIholic Test -->
+          <div onclick="selectQuiz('ai')" class="option-card p-6 rounded-2xl bg-slate-900/80 border border-white/10 cursor-pointer flex flex-col justify-between space-y-4 group">
+            <div class="space-y-3">
+              <div class="w-12 h-12 rounded-2xl theme-tag border flex items-center justify-center text-xl">
+                <i class="fa-solid fa-brain"></i>
+              </div>
+              <h3 class="text-lg font-bold text-white group-hover:theme-accent-text transition-colors" data-i18n="aiTitle">How Much Do You Know AI?</h3>
+              <p class="text-xs text-slate-400 leading-relaxed" data-i18n="aiDesc">
+                Test if you are a true AIholic or an NPC human. Earn an official rank ID card!
+              </p>
+            </div>
+            <div class="flex items-center justify-between text-xs font-semibold theme-accent-text pt-2 border-t border-white/5">
+              <span>5 <span data-i18n="qCount">Questions</span></span>
+              <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+            </div>
+          </div>
+
+          <!-- Quiz 2 Card: Tech Archetype -->
+          <div onclick="selectQuiz('tech')" class="option-card p-6 rounded-2xl bg-slate-900/80 border border-white/10 cursor-pointer flex flex-col justify-between space-y-4 group">
+            <div class="space-y-3">
+              <div class="w-12 h-12 rounded-2xl theme-tag border flex items-center justify-center text-xl">
+                <i class="fa-solid fa-laptop-code"></i>
+              </div>
+              <h3 class="text-lg font-bold text-white group-hover:theme-accent-text transition-colors" data-i18n="techTitle">Which Tech Archetype Are You?</h3>
+              <p class="text-xs text-slate-400 leading-relaxed" data-i18n="techDesc">
+                Discover your coding style: Amaliy Arxitektor, Çuqur Tadqiqotçi, UI Mutaxassisi, or Çaqon Tadqiqotçi.
+              </p>
+            </div>
+            <div class="flex items-center justify-between text-xs font-semibold theme-accent-text pt-2 border-t border-white/5">
+              <span>4 <span data-i18n="qCount">Questions</span></span>
+              <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCREEN 2: NAME / HANDLE ENTRY -->
+      <div id="name-screen" class="hidden space-y-6 text-center">
+        <div class="w-16 h-16 rounded-3xl theme-tag border mx-auto flex items-center justify-center text-2xl">
+          <i class="fa-solid fa-id-card"></i>
+        </div>
+        <div class="space-y-2">
+          <h2 class="text-2xl font-bold text-white" data-i18n="enterNameTitle">Enter Your Name or Handle</h2>
+          <p class="text-xs text-slate-400" data-i18n="enterNameSub">This will be printed on your official result ID Pass!</p>
+        </div>
+
+        <div class="max-w-sm mx-auto space-y-4">
+          <input type="text" id="user-name-input" value="Farichan" placeholder="Farichan" class="w-full px-4 py-3.5 rounded-xl bg-slate-950/80 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-pink-500 text-center font-semibold text-lg">
+
+          <button onclick="startActiveQuiz()" class="w-full py-4 theme-btn-gradient text-white font-bold rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer">
+            <span data-i18n="startQuizBtn">Continue to Quiz</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- SCREEN 3: ACTIVE QUIZ QUESTIONS -->
+      <div id="quiz-screen" class="hidden space-y-6">
+        <div class="space-y-2">
+          <div class="flex justify-between text-xs font-semibold text-slate-400">
+            <span id="question-tracker">Question 1 of 5</span>
+            <span id="progress-text">20% Completed</span>
+          </div>
+          <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden p-0.5 border border-white/10">
+            <div id="progress-fill" class="h-full theme-btn-gradient rounded-full transition-all duration-300 w-1/5"></div>
+          </div>
+        </div>
+
+        <h2 id="question-text" class="text-xl sm:text-2xl font-bold text-white leading-snug pt-2">
+          Question text...
+        </h2>
+
+        <div id="options-container" class="grid grid-cols-1 gap-3 pt-2">
+          <!-- Options dynamically rendered by JavaScript -->
+        </div>
+      </div>
+
+      <!-- SCREEN 4: OFFICIAL ID CARD / RESULT PASS -->
+      <div id="result-screen" class="hidden space-y-6">
+        <div class="text-center space-y-1">
+          <span class="theme-tag px-3 py-1 rounded-full text-[11px] font-bold border uppercase tracking-widest inline-block">
+            <i class="fa-solid fa-certificate"></i> <span data-i18n="certIssued">Official Certification Issued</span>
+          </span>
+          <h2 class="text-2xl font-extrabold text-white" data-i18n="passTitle">Your Official ID Pass</h2>
+        </div>
+
+        <!-- Holographic ID Pass Card -->
+        <div id="id-card-element" class="holo-card border-2 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-5 relative" style="border-color: var(--badge-border);">
+
+          <!-- Top Strip -->
+          <div class="flex justify-between items-center border-b border-white/10 pb-3">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-microchip theme-accent-text text-xl"></i>
+              <div>
+                <div id="id-card-header-label" class="text-xs font-black tracking-widest text-white uppercase">AIHOLIC MEMBER PASS</div>
+                <div class="text-[9px] text-slate-400 font-mono">ID: #QH-2026-ID</div>
+              </div>
+            </div>
+            <span id="id-stamp-badge" class="px-2.5 py-1 rounded text-[10px] font-black uppercase tracking-wider bg-pink-500/20 text-pink-300 border border-pink-500/40">
+              VERIFIED
+            </span>
+          </div>
+
+          <!-- Subject & Rank Info -->
+          <div class="flex flex-col sm:flex-row items-center gap-5">
+            <div class="w-24 h-24 rounded-2xl bg-slate-950/90 border border-white/20 flex flex-col items-center justify-center shrink-0 shadow-inner relative">
+              <span id="id-badge-emoji" class="text-3xl leading-none mb-1">🤖</span>
+              <i id="id-rank-icon" class="fa-solid fa-robot text-sm theme-accent-text"></i>
+              <div class="text-[9px] font-bold text-slate-400 mt-1 uppercase" id="id-score-ratio">5/5 SCORE</div>
+            </div>
+
+            <div class="space-y-1.5 text-center sm:text-left w-full">
+              <div class="text-[10px] uppercase font-bold text-slate-400 tracking-wider" data-i18n="subjectLabel">Subject Name</div>
+              <div id="id-user-name" class="text-xl font-extrabold text-white tracking-wide">Farichan</div>
+
+              <div class="text-[10px] uppercase font-bold text-slate-400 tracking-wider pt-1" data-i18n="rankLabel">Rank Status</div>
+              <div id="id-rank-title" class="text-sm font-black text-pink-400 bg-pink-500/10 px-2.5 py-1 rounded-md border border-pink-500/20 inline-block">
+                Certified AIholic & LLM Whisperer
+              </div>
+            </div>
+          </div>
+
+          <!-- Humorous Evaluation / Archetype Summary -->
+          <div class="bg-slate-950/80 border border-white/10 rounded-xl p-3.5 space-y-2 text-xs">
+            <div id="eval-header-row" class="flex items-center gap-1.5 font-bold text-slate-300 text-[11px]">
+              <i class="fa-solid fa-quote-left theme-accent-text"></i>
+              <span data-i18n="evalHeader">System Evaluation & Banter:</span>
+            </div>
+            <p id="id-rank-desc" class="text-slate-300 italic leading-relaxed text-[11.5px]">
+              "Evaluation description..."
+            </p>
+          </div>
+
+          <!-- Security & Humanity Strip -->
+          <div class="pt-2 border-t border-white/10 flex justify-between items-center text-[10px] font-mono text-slate-400">
+            <span>SEC-LEVEL: <strong class="text-slate-200" id="id-sec-level">OMEGA-MAX</strong></span>
+            <span><span data-i18n="humanityLabel">HUMANITY STATUS</span>: <strong class="text-pink-400" id="id-human-status">0% HUMAN / 100% SYNTHETIC</strong></span>
+          </div>
+        </div>
+
+        <!-- Copy Badge & Retake Buttons -->
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <button onclick="copyIdSummary()" class="flex-1 py-3.5 px-4 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl border border-white/10 transition-colors flex items-center justify-center gap-2 text-sm cursor-pointer">
+            <i class="fa-regular fa-copy"></i>
+            <span data-i18n="shareBtn">Copy Badge</span>
+          </button>
+
+          <button onclick="goHome()" class="flex-1 py-3.5 px-4 theme-btn-gradient text-white font-bold rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 text-sm cursor-pointer">
+            <i class="fa-solid fa-rotate-right"></i>
+            <span data-i18n="retakeBtn">Take Another Test</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Bottom Footer Note (Visible on scroll / swipe down) -->
+  <footer class="w-full max-w-4xl mx-auto px-4 sm:px-6 py-8 mt-8 border-t border-white/10 text-center text-xs text-slate-400 relative z-20 space-y-2">
+    <p class="font-semibold text-slate-300" data-i18n="footerHumor">Made with humor, not a real official document.</p>
+    <p>
+      <span data-i18n="footerComments">For comments:</span>
+      <a href="mailto:fuyuki.fari@gmail.com" class="theme-accent-text underline underline-offset-2 hover:opacity-80 transition-opacity ml-1">fuyuki.fari@gmail.com</a>
+    </p>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 right-6 theme-btn-gradient text-white px-5 py-3 rounded-2xl font-bold text-sm shadow-2xl transition-all duration-300 opacity-0 translate-y-4 pointer-events-none flex items-center gap-2 border border-white/20 z-50">
+    <i class="fa-solid fa-circle-check"></i>
+    <span id="toast-msg">Copied to clipboard!</span>
+  </div>
+
+  <script>
+    // Bilingual dictionary (English & Uzbek with Ş/ş, Ö/ö, Ğ/ğ, Ç/ç)
+    const I18N = {
+      en: {
+        selectChallenge: "Select Your Challenge",
+        homeTitle: "What Are We Testing Today?",
+        homeSub: "Choose a quiz below to test your knowledge or personality and claim your official custom ID pass!",
+        aiTitle: "How Much Do You Know AI?",
+        aiDesc: "Test if you are a true AIholic or an NPC human. Earn an official rank ID card!",
+        techTitle: "Which Tech Archetype Are You?",
+        techDesc: "Discover your coding style: Amaliy Arxitektor, Çuqur Tadqiqotçi, UI Mutaxassisi, or Çaqon Tadqiqotçi.",
+        qCount: "Questions",
+        enterNameTitle: "Enter Your Name or Handle",
+        enterNameSub: "This will be printed on your official result ID Pass!",
+        startQuizBtn: "Continue to Quiz",
+        certIssued: "Official Certification Issued",
+        passTitle: "Your Official ID Pass",
+        subjectLabel: "Subject Name",
+        rankLabel: "Rank Status",
+        evalHeader: "System Evaluation & Banter:",
+        humanityLabel: "HUMANITY STATUS",
+        shareBtn: "Copy Badge",
+        retakeBtn: "Take Another Test",
+        footerHumor: "Made with humor, not a real official document.",
+        footerComments: "For comments:",
+        toastCopied: "Badge copied to clipboard!",
+        aiCardHeader: "AIHOLIC MEMBER PASS",
+        techCardHeader: "TECH ARCHETYPE PASS",
+        aiRanks: {
+          0: {
+            title: "Baseline Human NPC",
+            emoji: "🪵",
+            icon: "fa-person",
+            desc: "\"You think ChatGPT is a rare species of cat. You still write letters by hand and think prompt engineering is a construction job. Pure 100% organic human DNA.\"",
+            sec: "UNQUALIFIED",
+            hum: "99.9% ORGANIC"
+          },
+          1: {
+            title: "AI Casual Tourist",
+            emoji: "🐣",
+            icon: "fa-compass",
+            desc: "\"You've used ChatGPT once to write an email you were too lazy to frame yourself. You're aware AI exists, but you're not convinced it's not just witchcraft.\"",
+            sec: "CASUAL-1",
+            hum: "90% ORGANIC"
+          },
+          2: {
+            title: "Prompt Novice",
+            emoji: "🛠️",
+            icon: "fa-wrench",
+            desc: "\"You know what LLMs are, but you still type 'Please' and 'Thank you' to the bot just in case the robot uprising happens. Respectable safety measures.\"",
+            sec: "NOVICE-2",
+            hum: "75% ORGANIC"
+          },
+          3: {
+            title: "Certified Prompt Apprentice",
+            emoji: "🧠",
+            icon: "fa-brain",
+            desc: "\"Solid score! You know your hallucination risks from your training data, and you've used AI to write at least one piece of code or text this week.\"",
+            sec: "APPRENTICE-3",
+            hum: "50% CYBORG"
+          },
+          4: {
+            title: "GPU Burner",
+            emoji: "⚡",
+            icon: "fa-bolt",
+            desc: "\"You speak fluent system prompts. You get annoyed when the context window fills up, and you've definitely argued with an AI about math.\"",
+            sec: "GPU-4",
+            hum: "25% ORGANIC"
+          },
+          5: {
+            title: "Certified AIholic & LLM Whisperer",
+            emoji: "🤖",
+            icon: "fa-robot",
+            desc: "\"WARNING: Maximum AIholic detected! You debug code with LLMs, write prompts in your sleep, and haven't typed a full manual email since 2023. You eat tokens for breakfast.\"",
+            sec: "OMEGA-MAX",
+            hum: "0% HUMAN / 100% SYNTHETIC"
+          }
+        },
+        techArchetypes: {
+          builder: {
+            title: "Amaliy Arxitektor",
+            emoji: "🏗️",
+            icon: "fa-hammer",
+            desc: "\"Focuses on building functional tools, shipping real projects, and turning ideas into working apps.\"",
+            sec: "BUILD-CORE",
+            hum: "55% ORGANIC"
+          },
+          analyst: {
+            title: "Çuqur Tadqiqotçi",
+            emoji: "🔍",
+            icon: "fa-magnifying-glass",
+            desc: "\"Focuses on clean logic, reading error logs, and figuring out why things break under the hood.\"",
+            sec: "LOG-TRACE",
+            hum: "45% ORGANIC"
+          },
+          designer: {
+            title: "UI Mutaxassisi",
+            emoji: "🎨",
+            icon: "fa-palette",
+            desc: "\"Focuses on visual polish, smooth interactions, layouts, and how the interface feels.\"",
+            sec: "UI-CRAFT",
+            hum: "70% ORGANIC"
+          },
+          speedrun: {
+            title: "Çaqon Tadqiqotçi",
+            emoji: "⚡",
+            icon: "fa-gauge-high",
+            desc: "\"Focuses on fast experimentation, trying new tools quickly, and moving fast from idea to prototype.\"",
+            sec: "FAST-SHIP",
+            hum: "50% ORGANIC"
+          }
+        }
+      },
+      uz: {
+        selectChallenge: "Testni Tanlang",
+        homeTitle: "Bugun Nimani Sinaymiz?",
+        homeSub: "Bilim va şaxsiyatingizni sinash hamda rasmiy natija kartasiga ega böliş uçun testlardan birini tanlang!",
+        aiTitle: "AI'ni Qançalik Yaxşi Bilasiz?",
+        aiDesc: "Haqiqiy AIholic yoki oddiy NPC inson ekanligingizni sinang va rasmiy ID karta oling!",
+        techTitle: "Siz Qaysi Texnik Arxetipsiz?",
+        techDesc: "Dasturlaş uslubingizni aniqlang: Amaliy Arxitektor, Çuqur Tadqiqotçi, UI Mutaxassisi yoki Çaqon Tadqiqotçi.",
+        qCount: "Savollar",
+        enterNameTitle: "Ismingizni Yoki Taxallusingizni Kiriting",
+        enterNameSub: "Bu ism rasmiy natija ID kartangizda çop etiladi!",
+        startQuizBtn: "Testni Boşlaş",
+        certIssued: "Rasmiy Guvohnoma Berildi",
+        passTitle: "Sizning Rasmiy ID Kartangiz",
+        subjectLabel: "Ism",
+        rankLabel: "Unvon Holati",
+        evalHeader: "",
+        humanityLabel: "INSONIYLIK DARAJASI",
+        shareBtn: "Kartadan Nusxa Olish",
+        retakeBtn: "Qayta Topşiriş",
+        footerHumor: "Hazil tariqasida yasalgan, haqiqiy rasmiy hujjat emas.",
+        footerComments: "Takliflar uçun:",
+        toastCopied: "Karta matni nusxalandi!",
+        aiCardHeader: "AIHOLIC GUVOHNOMASI",
+        techCardHeader: "TEXNIK ARXETIP KARTASI",
+        aiRanks: {
+          0: {
+            title: "Oddiy Inson NPC",
+            emoji: "🪵",
+            icon: "fa-person",
+            desc: "\"ChatGPT'ni nodir muşuk zoti deb öylaysiz. Hali ham xatlarni qölda yozasiz, prompt engineering'ni esa qurilişdagi kasb deb bilasiz. 100% toza, tabiiy inson!\"",
+            sec: "ODDIY",
+            hum: "99.9% TABIIY"
+          },
+          1: {
+            title: "AI Sayyohi",
+            emoji: "🐣",
+            icon: "fa-compass",
+            desc: "\"ChatGPT'dan bir marta şunçaki eringaningiz uçun xat yozdirib olgansiz. AI borligini bilasiz, lekin bu şunçaki sehr-jodu emasligiga hali töliq işonmaysiz.\"",
+            sec: "SAYYOH-1",
+            hum: "90% TABIIY"
+          },
+          2: {
+            title: "Prompt Şogirdi",
+            emoji: "🛠️",
+            icon: "fa-wrench",
+            desc: "\"LLM nimaligini bilasiz, lekin robotlar qözğoloni kötarilib qolsa deb, botga hali ham 'iltimos' va 'rahmat' deb yozasiz. Hurmatga loyiq xavfsizlik çorasi!\"",
+            sec: "ŞOGIRD-2",
+            hum: "75% TABIIY"
+          },
+          3: {
+            title: "Sertifikatlangan Prompter",
+            emoji: "🧠",
+            icon: "fa-brain",
+            desc: "\"Yaxşi natija! AI aladimi-yöqmi ajrata olasiz va şu haftaning özida kamida bitta kod yoki matnni AI yordamida yozib böldingiz.\"",
+            sec: "PROMPTER-3",
+            hum: "50% KIBORG"
+          },
+          4: {
+            title: "GPU Kuydiruvchi",
+            emoji: "⚡",
+            icon: "fa-bolt",
+            desc: "\"Tizim promptlarida erkin gaplaşasiz. Kontekst tölib qolsa jahlingiz çiqadi va AI bilan matematika ustida kamida bir marta tortişgansiz.\"",
+            sec: "GPU-4",
+            hum: "25% TABIIY"
+          },
+          5: {
+            title: "Rasmiy AIholic & LLM Ustasi",
+            emoji: "🤖",
+            icon: "fa-robot",
+            desc: "\"DIQQAT: Maksimal AIholic aniqlandi! Kodlarni AI bilan töğrilaysiz, tuşingizda ham prompt yozasiz va 2023-yildan beri birorta xatni qölda yozmagansiz. Ertalab token yeysiz!\"",
+            sec: "OMEGA-MAKS",
+            hum: "0% INSON / 100% AI"
+          }
+        },
+        techArchetypes: {
+          builder: {
+            title: "Amaliy Arxitektor",
+            emoji: "🏗️",
+            icon: "fa-hammer",
+            desc: "\"İşlaydigan vositalar yasashga, haqiqiy loyihalarni işga tuşirishga va ğoyalarni işçi ilovalarga aylantirişga e'tibor qaratadi.\"",
+            sec: "AMALIY-1",
+            hum: "55% TABIIY"
+          },
+          analyst: {
+            title: "Çuqur Tadqiqotçi",
+            emoji: "🔍",
+            icon: "fa-magnifying-glass",
+            desc: "\"Toza mantiqqa, xato jurnallarini öqișga va içkarida nima sababdan buzilganini aniqlashga e'tibor qaratadi.\"",
+            sec: "TAHLIL-2",
+            hum: "45% TABIIY"
+          },
+          designer: {
+            title: "UI Mutaxassisi",
+            emoji: "🎨",
+            icon: "fa-palette",
+            desc: "\"Vizual jiloga, silliq özaro ta'sirga, maketlarga va interfeysning qanday his qilinishiga e'tibor qaratadi.\"",
+            sec: "UI-3",
+            hum: "70% TABIIY"
+          },
+          speedrun: {
+            title: "Çaqon Tadqiqotçi",
+            emoji: "⚡",
+            icon: "fa-gauge-high",
+            desc: "\"Tezkor tajribalarga, yangi vositalarni tez sinab körișga va ğoyadan prototipga tez ötişga e'tibor qaratadi.\"",
+            sec: "ÇAQON-4",
+            hum: "50% TABIIY"
+          }
+        }
+      }
+    };
+
+    // Quiz Questions Data
+    const QUIZZES = {
+      ai: {
+        type: "score",
+        questions: [
+          {
+            q: { en: "What does the 'GPT' in ChatGPT stand for?", uz: "ChatGPT'dagi 'GPT' nimani anglatadi?" },
+            options: [
+              { text: { en: "Generative Pre-trained Transformer", uz: "Generative Pre-trained Transformer" }, correct: true },
+              { text: { en: "General Processing Technology", uz: "General Processing Technology" }, correct: false },
+              { text: { en: "Global Programming Thinking", uz: "Global Programming Thinking" }, correct: false }
+            ]
+          },
+          {
+            q: { en: "What is an AI 'hallucination'?", uz: "AI 'gallyutsinatsiyasi' nima?" },
+            options: [
+              { text: { en: "When AI confidently generates false or made-up facts", uz: "AI işonç bilan yolğon ma'lumot töqib çiqarganda" }, correct: true },
+              { text: { en: "When the GPU gets too hot", uz: "Videokarta qizib ketganda" }, correct: false },
+              { text: { en: "A bug where text turns into emojis", uz: "Matn emojiga aylanib qoladigan xato" }, correct: false }
+            ]
+          },
+          {
+            q: { en: "How do you treat AI models when typing prompts?", uz: "Prompt yozayotganda AI'ga qanday munosabatda bölasiz?" },
+            options: [
+              { text: { en: "Say 'please' and 'thank you' just in case of a robot uprising", uz: "Robotlar qözğoloni bölsa deb 'iltimos' va 'rahmat' deyman" }, correct: true },
+              { text: { en: "Write clear, structured instructions and context", uz: "Aniq va tizimli körsatmalar hamda kontekst yozaman" }, correct: true },
+              { text: { en: "Type random letters and hope for magic", uz: "Tasodifiy harflar yozib mö'jiza kutaman" }, correct: false }
+            ]
+          },
+          {
+            q: { en: "What is 'Zero-Shot' prompting?", uz: "'Zero-Shot' prompt nima?" },
+            options: [
+              { text: { en: "Asking AI directly without giving prior examples", uz: "Oldindan misol bermay AI'ga töğridan-töğri savol beriş" }, correct: true },
+              { text: { en: "A prompt that returns zero tokens", uz: "Nol token qaytaradigan prompt" }, correct: false },
+              { text: { en: "Running a model offline with zero RAM", uz: "Modelni xotirasiz işga tuşiriş" }, correct: false }
+            ]
+          },
+          {
+            q: { en: "What is 'LLM' short for?", uz: "'LLM' nimaning qisqartmasi?" },
+            options: [
+              { text: { en: "Large Language Model", uz: "Large Language Model" }, correct: true },
+              { text: { en: "Logic Level Machine", uz: "Logic Level Machine" }, correct: false },
+              { text: { en: "Linear Learning Module", uz: "Linear Learning Module" }, correct: false }
+            ]
+          }
+        ]
+      },
+      tech: {
+        type: "archetype",
+        questions: [
+          {
+            q: { en: "When facing a tough bug, what's your first move?", uz: "Murakkab xatoga duç kelsangiz, birinçi nima qilasiz?" },
+            options: [
+              { text: { en: "Build a quick working workaround to ship", uz: "İşni ötkaziş uçun tez işlaydigan yeçim yasayman" }, archetype: "builder" },
+              { text: { en: "Dig into logs and trace why it broke under the hood", uz: "Loglarni kovlab, içkarida nima buzilganini aniqlayman" }, archetype: "analyst" },
+              { text: { en: "Polish the layout and UI states so users stay smooth", uz: "Foydalanuvçiga qulay bölişi uçun UI va maketni jilolayman" }, archetype: "designer" },
+              { text: { en: "Test a fast new tool or prototype idea on the spot", uz: "Şu yerning özida yangi vosita yoki prototipni tez sinayman" }, archetype: "speedrun" }
+            ]
+          },
+          {
+            q: { en: "What do you care about most when building a project?", uz: "Loyiha yaratishda sizni eng köp nima qiziqtiradi?" },
+            options: [
+              { text: { en: "Turning practical ideas into real, working apps", uz: "Amaliy ğoyalarni haqiqiy işçi ilovalarga aylantiriş" }, archetype: "builder" },
+              { text: { en: "Clean logic and understanding every moving part", uz: "Toza mantiq va har bir qismning qanday işlaşini biliş" }, archetype: "analyst" },
+              { text: { en: "Visual details, smooth motion, and interface feel", uz: "Vizual tafsilotlar, silliq harakat va interfeys hissi" }, archetype: "designer" },
+              { text: { en: "Fast experiments and jumping straight into prototypes", uz: "Tezkor tajribalar va darhol prototipga ötiş" }, archetype: "speedrun" }
+            ]
+          },
+          {
+            q: { en: "Pick your ideal workflow pace:", uz: "Özingizga mos iş sur'atini tanlang:" },
+            options: [
+              { text: { en: "Steady building toward a complete, usable tool", uz: "Tayyor va işlatiladigan vosita sari izçil quriliş" }, archetype: "builder" },
+              { text: { en: "Careful investigation until the root cause is clear", uz: "Asosiy sabab aniq bölgunça diqqat bilan tekşiriş" }, archetype: "analyst" },
+              { text: { en: "Refining spacing, color, and interaction flow", uz: "Masofa, rang va özaro ta'sir oqimini sayqallash" }, archetype: "designer" },
+              { text: { en: "Rapid trial-and-error with new frameworks or tricks", uz: "Yangi vosita va usullar bilan tezkor sinov-xato" }, archetype: "speedrun" }
+            ]
+          },
+          {
+            q: { en: "What makes a web project feel complete to you?", uz: "Veb-loyiha qaçon tugallangandek tuyuladi?" },
+            options: [
+              { text: { en: "When people can actually open and use it", uz: "Odamlar uni haqiqatda oçib işlata olganda" }, archetype: "builder" },
+              { text: { en: "When the logic holds up with zero hidden bugs", uz: "Mantiq yaşirin xatolarsiz mustahkam işlaganda" }, archetype: "analyst" },
+              { text: { en: "When every screen looks clean and responsive", uz: "Har bir ekran toza va moslaşuvçan köringanda" }, archetype: "designer" },
+              { text: { en: "When the idea goes from concept to live demo fast", uz: "Ğoya konseptdan jonli namunaga tez çiqqanda" }, archetype: "speedrun" }
+            ]
+          }
+        ]
+      }
+    };
+
+    // Application State
+    let activeQuizKey = 'ai';
+    let currentQIndex = 0;
+    let userScore = 0;
+    let archetypeScores = { builder: 0, analyst: 0, designer: 0, speedrun: 0 };
+    let userName = "Farichan";
+    let currentLang = 'en';
+    let currentTheme = 'pink';
+
+    // Switch between English ('en') and Uzbek ('uz')
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'uz' : 'en';
+      document.documentElement.setAttribute('data-lang', currentLang);
+      document.getElementById('lang-label').textContent = currentLang === 'en' ? 'UZ' : 'EN';
+      applyTranslations();
+
+      if (!document.getElementById('quiz-screen').classList.contains('hidden')) {
+        renderQuestion();
+      } else if (!document.getElementById('result-screen').classList.contains('hidden')) {
+        finishQuiz();
+      }
+    }
+
+    // Apply translated text across static elements
+    function applyTranslations() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (I18N[currentLang][key] !== undefined) {
+          el.textContent = I18N[currentLang][key];
+        }
+      });
+
+      const evalHeaderRow = document.getElementById('eval-header-row');
+      if (evalHeaderRow) {
+        evalHeaderRow.classList.toggle('hidden', currentLang === 'uz' || activeQuizKey !== 'ai');
+      }
+    }
+
+    // Switch between Bubblegum Pink and Cyber Neon Blue themes
+    function setTheme(theme) {
+      currentTheme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      const pinkBtn = document.getElementById('theme-pink-btn');
+      const blueBtn = document.getElementById('theme-blue-btn');
+
+      if (theme === 'pink') {
+        pinkBtn.className = "px-2.5 py-1 rounded-full text-[11px] font-bold transition-all flex items-center gap-1 bg-pink-500 text-white shadow-md cursor-pointer";
+        blueBtn.className = "px-2.5 py-1 rounded-full text-[11px] font-bold transition-all flex items-center gap-1 text-slate-400 hover:text-white cursor-pointer";
+      } else {
+        blueBtn.className = "px-2.5 py-1 rounded-full text-[11px] font-bold transition-all flex items-center gap-1 bg-sky-500 text-white shadow-md cursor-pointer";
+        pinkBtn.className = "px-2.5 py-1 rounded-full text-[11px] font-bold transition-all flex items-center gap-1 text-slate-400 hover:text-white cursor-pointer";
+      }
+    }
+
+    // Show one active screen at a time
+    function showScreen(screenId) {
+      ['home-screen', 'name-screen', 'quiz-screen', 'result-screen'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== screenId);
+      });
+    }
+
+    function goHome() {
+      showScreen('home-screen');
+    }
+
+    function selectQuiz(quizKey) {
+      activeQuizKey = quizKey;
+      showScreen('name-screen');
+    }
+
+    function startActiveQuiz() {
+      const inputVal = document.getElementById('user-name-input').value.trim();
+      userName = inputVal !== "" ? inputVal : "Farichan";
+
+      currentQIndex = 0;
+      userScore = 0;
+      archetypeScores = { builder: 0, analyst: 0, designer: 0, speedrun: 0 };
+
+      showScreen('quiz-screen');
+      renderQuestion();
+    }
+
+    // Render current quiz question and answer options
+    function renderQuestion() {
+      const quiz = QUIZZES[activeQuizKey];
+      const qData = quiz.questions[currentQIndex];
+      const progressPercent = Math.round(((currentQIndex + 1) / quiz.questions.length) * 100);
+
+      document.getElementById('question-tracker').textContent = `Question ${currentQIndex + 1} of ${quiz.questions.length}`;
+      document.getElementById('progress-text').textContent = `${progressPercent}% Completed`;
+      document.getElementById('progress-fill').style.width = `${progressPercent}%`;
+      document.getElementById('question-text').textContent = qData.q[currentLang];
+
+      const container = document.getElementById('options-container');
+      container.innerHTML = "";
+
+      qData.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = "option-card w-full text-left p-4 rounded-xl bg-slate-950/70 hover:bg-slate-900 border border-white/10 flex items-center gap-3 transition-all cursor-pointer";
+        btn.innerHTML = `
+          <div class="w-7 h-7 rounded-lg theme-tag border flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+          </div>
+          <span class="text-sm font-semibold text-slate-200 leading-snug">${opt.text[currentLang]}</span>
+        `;
+        btn.onclick = () => handleAnswer(opt);
+        container.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(opt) {
+      const quiz = QUIZZES[activeQuizKey];
+      if (quiz.type === 'score') {
+        if (opt.correct) userScore++;
+      } else if (quiz.type === 'archetype') {
+        archetypeScores[opt.archetype]++;
+      }
+
+      currentQIndex++;
+      if (currentQIndex < quiz.questions.length) {
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    // Compute and display final ID pass card
+    function finishQuiz() {
+      const quiz = QUIZZES[activeQuizKey];
+      const langData = I18N[currentLang];
+      document.getElementById('id-user-name').textContent = userName;
+
+      let cardData;
+      if (quiz.type === 'score') {
+        const finalScore = Math.min(5, Math.max(0, userScore));
+        cardData = langData.aiRanks[finalScore];
+        document.getElementById('id-card-header-label').textContent = langData.aiCardHeader;
+        document.getElementById('id-score-ratio').textContent = `${finalScore}/${quiz.questions.length} SCORE`;
+      } else {
+        const topArchetype = Object.keys(archetypeScores).reduce((a, b) =>
+          archetypeScores[a] >= archetypeScores[b] ? a : b
+        );
+        cardData = langData.techArchetypes[topArchetype];
+        document.getElementById('id-card-header-label').textContent = langData.techCardHeader;
+        document.getElementById('id-score-ratio').textContent = `100% MATCH`;
+      }
+
+      document.getElementById('id-badge-emoji').textContent = cardData.emoji;
+      document.getElementById('id-rank-icon').className = `fa-solid ${cardData.icon} text-sm theme-accent-text`;
+      document.getElementById('id-rank-title').textContent = cardData.title;
+      document.getElementById('id-rank-desc').textContent = cardData.desc;
+      document.getElementById('id-sec-level').textContent = cardData.sec;
+      document.getElementById('id-human-status').textContent = cardData.hum;
+
+      document.getElementById('eval-header-row').classList.toggle('hidden', currentLang === 'uz' || quiz.type !== 'score');
+      showScreen('result-screen');
+    }
+
+    // Copy result badge summary using execCommand fallback for iFrame compatibility
+    function copyIdSummary() {
+      const title = document.getElementById('id-rank-title').textContent;
+      const emoji = document.getElementById('id-badge-emoji').textContent;
+      const desc = document.getElementById('id-rank-desc').textContent;
+      const text = `${emoji} ${userName} — ${title}\n${desc}`;
+
+      const tempInput = document.createElement("textarea");
+      tempInput.value = text;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand("copy");
+      } catch (err) {
+        // Fallback silently handled by toast feedback
+      }
+      document.body.removeChild(tempInput);
+
+      showToast(I18N[currentLang].toastCopied);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+
+      toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+      }, 2500);
+    }
+  </script>
+</body>
+</html>
